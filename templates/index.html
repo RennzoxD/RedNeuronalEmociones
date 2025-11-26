@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detector de Emociones Multimodal</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="background-shapes">
+        <div class="shape shape-1"></div>
+        <div class="shape shape-2"></div>
+        <div class="shape shape-3"></div>
+    </div>
+
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <h1 class="title">Detector de Emociones</h1>
+            <p class="subtitle">Análisis multimodal inteligente: imagen, cámara, audio y texto</p>
+        </header>
+
+        <!-- Tabs -->
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="image">
+                <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="17 8 12 3 7 8"></polyline>
+                    <line x1="12" y1="3" x2="12" y2="15"></line>
+                </svg>
+                <span>Imagen</span>
+            </button>
+            <button class="tab-btn" data-tab="camera">
+                <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                    <circle cx="12" cy="13" r="4"></circle>
+                </svg>
+                <span>Cámara</span>
+            </button>
+            <button class="tab-btn" data-tab="audio">
+                <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+                    <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+                    <line x1="12" y1="19" x2="12" y2="23"></line>
+                    <line x1="8" y1="23" x2="16" y2="23"></line>
+                </svg>
+                <span>Audio</span>
+            </button>
+            <button class="tab-btn" data-tab="text">
+                <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                    <polyline points="14 2 14 8 20 8"></polyline>
+                    <line x1="16" y1="13" x2="8" y2="13"></line>
+                    <line x1="16" y1="17" x2="8" y2="17"></line>
+                    <polyline points="10 9 9 9 8 9"></polyline>
+                </svg>
+                <span>Texto</span>
+            </button>
+        </div>
+
+        <!-- Main Content Grid -->
+        <div class="content-grid">
+            <!-- Input Section -->
+            <div class="card input-card">
+                <h2 class="card-title">Entrada</h2>
+                
+                <!-- Image Tab -->
+                <div class="tab-content active" id="image-content">
+                    <div class="upload-zone" id="imageUploadZone">
+                        <svg class="upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="17 8 12 3 7 8"></polyline>
+                            <line x1="12" y1="3" x2="12" y2="15"></line>
+                        </svg>
+                        <p class="upload-text">Haz clic o arrastra una imagen</p>
+                        <p class="upload-hint">PNG, JPG o GIF hasta 16MB</p>
+                        <input type="file" id="imageInput" accept="image/*" style="display: none;">
+                    </div>
+                    <div id="imagePreview" class="preview-container" style="display: none;">
+                        <img id="previewImg" src="" alt="Preview">
+                        <button class="btn-secondary" onclick="clearImage()">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <line x1="18" y1="6" x2="6" y2="18"></line>
+                                <line x1="6" y1="6" x2="18" y2="18"></line>
+                            </svg>
+                            Limpiar
+                        </button>
+                    </div>
+                    <button id="analyzeImageBtn" class="btn-primary" style="display: none;" onclick="analyzeImage()">
+                        Analizar Emoción
+                    </button>
+                </div>
+
+                <!-- Camera Tab -->
+                <div class="tab-content" id="camera-content">
+                    <div class="camera-container">
+                        <video id="cameraVideo" autoplay playsinline></video>
+                        <canvas id="cameraCanvas" style="display: none;"></canvas>
+                        <img id="capturedImage" style="display: none;" src="" alt="Captured">
+                    </div>
+                    <div class="camera-controls">
+                        <button id="startCameraBtn" class="btn-primary" onclick="startCamera()">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                                <circle cx="12" cy="13" r="4"></circle>
+                            </svg>
+                            Iniciar Cámara
+                        </button>
+                        <button id="captureBtn" class="btn-success" style="display: none;" onclick="capturePhoto()">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <circle cx="12" cy="12" r="3"></circle>
+                            </svg>
+                            Capturar
+                        </button>
+                        <button id="stopCameraBtn" class="btn-secondary" style="display: none;" onclick="stopCamera()">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <line x1="18" y1="6" x2="6" y2="18"></line>
+                                <line x1="6" y1="6" x2="18" y2="18"></line>
+                            </svg>
+                            Cancelar
+                        </button>
+                        <button id="analyzeCameraBtn" class="btn-primary" style="display: none;" onclick="analyzeCameraImage()">
+                            Analizar Emoción
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Audio Tab -->
+                <div class="tab-content" id="audio-content">
+                    <div class="audio-container">
+                        <svg class="audio-icon" id="audioIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+                            <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+                            <line x1="12" y1="19" x2="12" y2="23"></line>
+                            <line x1="8" y1="23" x2="16" y2="23"></line>
+                        </svg>
+                        <p class="audio-text" id="audioText">Haz clic para grabar</p>
+                        <div class="audio-visualizer" id="audioVisualizer" style="display: none;">
+                            <div class="bar"></div>
+                            <div class="bar"></div>
+                            <div class="bar"></div>
+                            <div class="bar"></div>
+                            <div class="bar"></div>
+                        </div>
+                    </div>
+                    <div class="audio-controls">
+                        <button id="recordBtn" class="btn-primary" onclick="toggleRecording()">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"></circle>
+                            </svg>
+                            Iniciar Grabación
+                        </button>
+                        <button id="analyzeAudioBtn" class="btn-primary" style="display: none;" onclick="analyzeAudio()">
+                            Analizar Emoción
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Text Tab -->
+                <div class="tab-content" id="text-content">
+                    <textarea id="textInput" class="text-input" placeholder="Escribe un texto para analizar su sentimiento...&#10;&#10;Ejemplo: 'Estoy muy feliz con los resultados del proyecto'"></textarea>
+                    <div class="text-controls">
+                        <button class="btn-secondary" onclick="clearText()">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <line x1="18" y1="6" x2="6" y2="18"></line>
+                                <line x1="6" y1="6" x2="18" y2="18"></line>
+                            </svg>
+                            Limpiar
+                        </button>
+                        <button id="analyzeTextBtn" class="btn-primary" onclick="analyzeText()">
+                            Analizar Sentimiento
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Results Section -->
+            <div class="card results-card">
+                <h2 class="card-title">Resultados</h2>
+                
+                <div id="resultsEmpty" class="results-empty">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                    </svg>
+                    <p>Los resultados del análisis aparecerán aquí</p>
+                </div>
+
+                <div id="resultsContent" class="results-content" style="display: none;">
+                    <div class="result-main">
+                        <p class="result-label">Emoción Detectada</p>
+                        <p class="result-emotion" id="resultEmotion">-</p>
+                        <p class="result-confidence" id="resultConfidence">-</p>
+                    </div>
+
+                    <div class="result-distribution">
+                        <p class="distribution-title">Distribución de probabilidades:</p>
+                        <div id="distributionBars"></div>
+                    </div>
+
+                    <div id="resultImage" class="result-image" style="display: none;">
+                        <img id="analyzedImage" src="" alt="Analyzed">
+                    </div>
+                </div>
+
+                <div id="loadingSpinner" class="loading" style="display: none;">
+                    <div class="spinner"></div>
+                    <p>Analizando...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>Detector de Emociones Multimodal v2.0 | Inteligencia Artificial Aplicada</p>
+        </footer>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
